@@ -14,11 +14,16 @@ Get-Content -Raw custom_components/menstruation/manifest.json
 
 ## 확인된 기준 상태
 
-- 확인일: 2026-12-24 (Asia/Seoul)
-- 브랜치: `main`, 이전 기준 커밋: `d406d6d Fix dispatcher callback thread safety`
-- manifest 버전: `0.2.0` (`v0.2.0` 릴리스)
+- 확인일: 2026-12-25 (Asia/Seoul)
+- 브랜치: `main`, 이전 기준 커밋: `83950e4 Fix hassfest config schema and manifest ordering` (`v0.2.0`)
+- manifest 버전: `0.2.1` (`v0.2.1` 릴리스)
 - 공개 저장소: `SdrgonLee/LSR_Menstruation`
-- GitHub Actions `Validate`: 활성 상태. 이번 릴리스부터 Unit tests job이 Hassfest/HACS와 함께 실행된다.
+- GitHub Actions `Validate`: 활성 상태. Unit tests, Hassfest, HACS validation을 실행한다.
+
+## v0.2.1에 포함된 변경
+
+- 통합 브랜드 아이콘을 플랫 스타일로 교체했다. 단색 로즈 타일(`#D81B60`)에 흰색 순환 화살표와 물방울만 사용하고 그라데이션·광택·테두리 효과를 제거했다.
+- `brand/icon.png`(256×256), `brand/icon@2x.png`(512×512)은 투명 배경 PNG이며, 편집 가능한 벡터 원본 `brand/icon.svg`를 추가했다.
 
 ## v0.2.0에 포함된 변경
 
