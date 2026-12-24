@@ -11,7 +11,7 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.util import dt as dt_util
 
-from .entity import MenstruationEntity
+from .entity import MenstruationEntity, language_code
 from .model import (
     effective_cycle_length,
     iter_fertile_segments,
@@ -81,9 +81,7 @@ class MenstruationCalendar(MenstruationEntity, CalendarEntity):
 
     def _event_text(self, key: str) -> tuple[str, str]:
         """Return event text in the Home Assistant system language."""
-        language = (
-            self.runtime.hass.config.language.replace("_", "-").split("-", 1)[0]
-        )
+        language = language_code(self.runtime.hass)
         texts = EVENT_TEXTS.get(language, EVENT_TEXTS["en"])
         return texts[key]
 
@@ -125,9 +123,10 @@ class RecordedPeriodCalendar(MenstruationCalendar):
 
     def _events(self) -> Iterable[CalendarEvent]:
         summary, description = self._event_text("recorded_period")
+        today = dt_util.now().date()
         for record in self.runtime.records:
             if record.ongoing:
-                inclusive_end = max(dt_util.now().date(), record.start)
+                inclusive_end = max(today, record.start)
             else:
                 inclusive_end = record.end or record.start + timedelta(
                     days=self.runtime.period_length - 1
@@ -153,8 +152,12 @@ class PredictedPeriodCalendar(MenstruationCalendar):
     def _events(self) -> Iterable[CalendarEvent]:
         cycle = effective_cycle_length(self.runtime.records, self.runtime.cycle_length)
         summary, description = self._event_text("predicted_period")
+        today = dt_util.now().date()
         for start, inclusive_end in iter_predicted_periods(
-            self.runtime.records, cycle, self.runtime.period_length
+            self.runtime.records,
+            cycle,
+            self.runtime.period_length,
+            today=today,
         ):
             yield CalendarEvent(
                 start=start,
@@ -177,8 +180,12 @@ class FertilityCalendar(MenstruationCalendar):
     def _events(self) -> Iterable[CalendarEvent]:
         cycle = effective_cycle_length(self.runtime.records, self.runtime.cycle_length)
         fertile_summary, fertile_description = self._event_text("fertile_window")
+        today = dt_util.now().date()
         for start, inclusive_end, ovulation in iter_fertile_windows(
-            self.runtime.records, cycle, self.runtime.luteal_phase
+            self.runtime.records,
+            cycle,
+            self.runtime.luteal_phase,
+            today=today,
         ):
             for segment_start, segment_end in iter_fertile_segments(
                 start, inclusive_end, ovulation
@@ -204,8 +211,12 @@ class OvulationCalendar(MenstruationCalendar):
     def _events(self) -> Iterable[CalendarEvent]:
         cycle = effective_cycle_length(self.runtime.records, self.runtime.cycle_length)
         summary, description = self._event_text("ovulation")
+        today = dt_util.now().date()
         for _, _, ovulation in iter_fertile_windows(
-            self.runtime.records, cycle, self.runtime.luteal_phase
+            self.runtime.records,
+            cycle,
+            self.runtime.luteal_phase,
+            today=today,
         ):
             yield CalendarEvent(
                 start=ovulation,

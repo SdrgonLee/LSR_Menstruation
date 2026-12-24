@@ -5,6 +5,7 @@ from __future__ import annotations
 import voluptuous as vol
 
 from homeassistant import config_entries
+from homeassistant.core import callback
 from homeassistant.data_entry_flow import FlowResult
 
 from .const import (
@@ -17,6 +18,7 @@ from .const import (
     DEFAULT_PERIOD_LENGTH,
     DOMAIN,
 )
+from .model import MAX_CYCLE_DAYS, MAX_PERIOD_DAYS, MIN_CYCLE_DAYS
 
 
 def _schema(values: dict | None = None) -> vol.Schema:
@@ -29,11 +31,13 @@ def _schema(values: dict | None = None) -> vol.Schema:
             vol.Required(
                 CONF_CYCLE_LENGTH,
                 default=values.get(CONF_CYCLE_LENGTH, DEFAULT_CYCLE_LENGTH),
-            ): vol.All(vol.Coerce(int), vol.Range(min=15, max=60)),
+            ): vol.All(
+                vol.Coerce(int), vol.Range(min=MIN_CYCLE_DAYS, max=MAX_CYCLE_DAYS)
+            ),
             vol.Required(
                 CONF_PERIOD_LENGTH,
                 default=values.get(CONF_PERIOD_LENGTH, DEFAULT_PERIOD_LENGTH),
-            ): vol.All(vol.Coerce(int), vol.Range(min=1, max=15)),
+            ): vol.All(vol.Coerce(int), vol.Range(min=1, max=MAX_PERIOD_DAYS)),
             vol.Required(
                 CONF_LUTEAL_PHASE,
                 default=values.get(CONF_LUTEAL_PHASE, DEFAULT_LUTEAL_PHASE),
@@ -53,24 +57,23 @@ class MenstruationConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         return self.async_show_form(step_id="user", data_schema=_schema())
 
     @staticmethod
+    @callback
     def async_get_options_flow(
         config_entry: config_entries.ConfigEntry,
     ) -> config_entries.OptionsFlow:
-        return MenstruationOptionsFlow(config_entry)
+        return MenstruationOptionsFlow()
 
 
-class MenstruationOptionsFlow(config_entries.OptionsFlow):
+class MenstruationOptionsFlow(config_entries.OptionsFlowWithReload):
     """Update cycle defaults."""
 
-    def __init__(self, entry: config_entries.ConfigEntry) -> None:
-        self.entry = entry
-
-    async def async_step_init(self, user_input: dict | None = None) -> FlowResult:
+    async def async_step_init(
+        self, user_input: dict | None = None
+    ) -> FlowResult:
         if user_input is not None:
             self.hass.config_entries.async_update_entry(
-                self.entry, title=user_input[CONF_PROFILE_NAME]
+                self.config_entry, title=user_input[CONF_PROFILE_NAME]
             )
             return self.async_create_entry(title="", data=user_input)
-        return self.async_show_form(
-            step_id="init", data_schema=_schema({**self.entry.data, **self.entry.options})
-        )
+        values = {**self.config_entry.data, **self.config_entry.options}
+        return self.async_show_form(step_id="init", data_schema=_schema(values))

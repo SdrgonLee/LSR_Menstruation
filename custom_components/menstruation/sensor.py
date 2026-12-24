@@ -13,9 +13,18 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.util import dt as dt_util
 
-from .entity import MenstruationEntity
-from .model import effective_cycle_length
+from .entity import MenstruationEntity, language_code
+from .model import (
+    cycle_intervals_used,
+    cycle_records_used,
+    measured_cycle_length,
+)
 from .runtime import MenstruationRuntime
+
+DISCLAIMER_TEXTS = {
+    "en": "Calendar estimate only; not medical advice or contraception.",
+    "ko": "달력 기반 추정치이며 의료적 조언이나 피임 수단으로 사용할 수 없습니다.",
+}
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -53,10 +62,9 @@ DESCRIPTIONS = (
     MenstruationSensorDescription(
         key="average_cycle_length",
         translation_key="average_cycle_length",
+        icon="mdi:calendar-sync",
         native_unit_of_measurement=UnitOfTime.DAYS,
-        value_fn=lambda runtime, today: effective_cycle_length(
-            runtime.records, runtime.cycle_length
-        ),
+        value_fn=lambda runtime, today: measured_cycle_length(runtime.records),
     ),
 )
 
@@ -89,11 +97,20 @@ class MenstruationSensor(MenstruationEntity, SensorEntity):
 
     @property
     def extra_state_attributes(self) -> dict:
-        if self.entity_description.key != "next_period":
-            return {}
-        prediction = self.runtime.forecast(dt_util.now().date())
-        return {
-            "predicted_end": prediction.next_period_end,
-            "records_used": len(self.runtime.records),
-            "medical_disclaimer": "Calendar estimate only; not medical advice or contraception.",
-        }
+        key = self.entity_description.key
+        if key == "next_period":
+            prediction = self.runtime.forecast(dt_util.now().date())
+            language = language_code(self.runtime.hass)
+            return {
+                "predicted_end": prediction.next_period_end,
+                "records_used": cycle_records_used(self.runtime.records),
+                "medical_disclaimer": DISCLAIMER_TEXTS.get(
+                    language, DISCLAIMER_TEXTS["en"]
+                ),
+            }
+        if key == "average_cycle_length":
+            return {
+                "intervals_used": cycle_intervals_used(self.runtime.records),
+                "configured_default": self.runtime.cycle_length,
+            }
+        return {}

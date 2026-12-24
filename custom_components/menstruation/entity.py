@@ -1,12 +1,17 @@
 """Shared entity base class."""
 
-from homeassistant.core import callback
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.entity import Entity
 
 from .const import CONF_PROFILE_NAME, DOMAIN
 from .runtime import MenstruationRuntime
+
+
+def language_code(hass: HomeAssistant) -> str:
+    """Return the primary language code configured in Home Assistant."""
+    return hass.config.language.replace("_", "-").split("-", 1)[0]
 
 
 class MenstruationEntity(Entity):

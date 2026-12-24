@@ -18,6 +18,7 @@
     "step": {
       "init": {
         "title": "Cycle profile settings",
+        "description": "Update this profile's defaults. Saved records are kept. Changes reload the profile so predictions and controls use the new values.",
         "data": {
           "profile_name": "Profile name",
           "cycle_length": "Default cycle length (days)",
@@ -29,11 +30,24 @@
   },
   "entity": {
     "sensor": {
-      "next_period": { "name": "Next period" },
+      "next_period": {
+        "name": "Next period",
+        "state_attributes": {
+          "predicted_end": { "name": "Predicted end date" },
+          "records_used": { "name": "Records used" },
+          "medical_disclaimer": { "name": "Medical disclaimer" }
+        }
+      },
       "ovulation": { "name": "Estimated ovulation" },
       "fertile_start": { "name": "Fertile window start" },
       "fertile_end": { "name": "Fertile window end" },
-      "average_cycle_length": { "name": "Average cycle length" }
+      "average_cycle_length": {
+        "name": "Average cycle length",
+        "state_attributes": {
+          "intervals_used": { "name": "Intervals used" },
+          "configured_default": { "name": "Configured default cycle length" }
+        }
+      }
     },
     "binary_sensor": {
       "period": { "name": "Period" },
@@ -46,6 +60,7 @@
       "ovulation": { "name": "Ovulation estimates" }
     },
     "date": {
+      "period_start": { "name": "Period start date" },
       "record_start": { "name": "Past period start date" },
       "record_end": { "name": "Past period end date" }
     },
@@ -53,6 +68,75 @@
       "start_period": { "name": "Start period" },
       "end_period": { "name": "End period" },
       "record_period": { "name": "Save selected period" }
+    }
+  },
+  "exceptions": {
+    "start_in_future": {
+      "message": "Start date cannot be in the future."
+    },
+    "start_too_old": {
+      "message": "Start date can be at most 14 days in the past."
+    },
+    "end_in_future": {
+      "message": "End date cannot be in the future."
+    },
+    "end_before_start": {
+      "message": "End date cannot be before the start date."
+    },
+    "period_too_long": {
+      "message": "A recorded period cannot exceed 15 days."
+    },
+    "period_already_ongoing": {
+      "message": "A period is already in progress."
+    },
+    "no_ongoing_period": {
+      "message": "No period is currently in progress."
+    },
+    "ongoing_replace_forbidden": {
+      "message": "An in-progress period cannot be replaced. End it first."
+    },
+    "period_not_found": {
+      "message": "No record exists for that start date."
+    },
+    "profile_not_found": {
+      "message": "Menstruation profile not found."
+    },
+    "profile_not_loaded": {
+      "message": "Menstruation profile is not loaded."
+    }
+  },
+  "services": {
+    "record_period": {
+      "name": "Record period",
+      "description": "Add or replace a completed menstrual period record with the same start date.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Profile",
+          "description": "Menstruation profile that owns the record."
+        },
+        "start_date": {
+          "name": "Start date",
+          "description": "First day of the period. Cannot be in the future."
+        },
+        "end_date": {
+          "name": "End date",
+          "description": "Optional last day of the period. Cannot be in the future. The configured default period length is used for display when omitted."
+        }
+      }
+    },
+    "delete_period": {
+      "name": "Delete period",
+      "description": "Delete a menstrual period record by its start date.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Profile",
+          "description": "Menstruation profile that owns the record."
+        },
+        "start_date": {
+          "name": "Start date",
+          "description": "First day of the record to delete."
+        }
+      }
     }
   }
 }

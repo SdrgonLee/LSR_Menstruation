@@ -47,7 +47,7 @@ class PeriodStateButton(MenstruationEntity, ButtonEntity):
 
 
 class StartPeriodButton(PeriodStateButton):
-    """Start an ongoing period today."""
+    """Start an ongoing period on the selected start date."""
 
     _attr_translation_key = "start_period"
     _attr_icon = "mdi:play"
