@@ -39,10 +39,10 @@ Get-Content -Raw custom_components/menstruation/manifest.json
 - `python -m compileall -q custom_components tests`: 통과
 - `git diff --check`: 통과
 - 실제 Home Assistant 런타임, 기기 페이지 UI, 옵션 flow reload 1회, 서비스 번역 표시는 이 개발 환경에 HA가 없어 미확인이다. HACS 업데이트 후 실제 HA에서 확인한다.
+- 0.2.0에서 `CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)`를 추가해 기존 Hassfest `CONFIG_SCHEMA` annotation도 정리했다.
 
 ## 알려진 후속 후보
 
-- Hassfest가 `async_setup`과 관련해 `CONFIG_SCHEMA` 부재 annotation을 남긴다. validation job은 성공하지만, 공식 config-entry-only schema 방식 확인 후 별도 수정할 수 있다.
 - 실제 HA에서 새 `period_start` date 엔티티가 컨트롤 영역에 표시되는지, 뒤늦은 시작일 선택 후 시작·종료·자정 롤오버가 기대대로 동작하는지 수동 확인한다.
 
 ## 이 문서를 갱신할 때

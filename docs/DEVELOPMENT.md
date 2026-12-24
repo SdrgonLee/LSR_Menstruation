@@ -98,4 +98,4 @@ GitHub Actions는 push, pull request, 매일 예약 실행, 수동 실행에서 
 - Home Assistant Hassfest
 - HACS integration validation
 
-검증 job의 성공 여부와 annotation은 별개로 확인한다. 2026-12-21 기준으로 `async_setup`이 있는 통합에 `CONFIG_SCHEMA`가 없다는 Hassfest annotation이 알려진 후속 정리 후보이며, 검증 job 자체는 성공했다. 수정할 때는 config-entry-only 통합에 맞는 Home Assistant 공식 schema helper를 확인한 뒤 별도 변경으로 처리한다.
+검증 job의 성공 여부와 annotation은 별개로 확인한다. 0.2.0에서 `CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)`를 추가해 `async_setup`이 있는 config-entry-only 통합의 Hassfest `CONFIG_SCHEMA` annotation을 정리했다.

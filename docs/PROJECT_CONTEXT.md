@@ -58,7 +58,7 @@
 
 ## 주요 파일
 
-- `__init__.py`: 서비스 등록, config entry 수명주기, 프로필 삭제 시 저장소 정리, 매일 00:00:05 갱신
+- `__init__.py`: 서비스 등록, config-entry-only `CONFIG_SCHEMA`, config entry 수명주기, 프로필 삭제 시 저장소 정리, 매일 00:00:05 갱신
 - `runtime.py`: 프로필별 상태, `.storage` 영속화, 시작일 선택, 기록 변경과 dispatcher 알림
 - `model.py`: Home Assistant에 의존하지 않는 데이터 모델, 검증, 계산 함수
 - `entity.py`: 기기 연결, 공통 dispatcher 리스너, 언어 코드 helper
