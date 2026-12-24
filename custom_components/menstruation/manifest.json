@@ -2,6 +2,7 @@
   "domain": "menstruation",
   "name": "Menstruation",
   "codeowners": ["@SdrgonLee"],
+  "categories": ["health_wellbeing"],
   "config_flow": true,
   "documentation": "https://github.com/SdrgonLee/LSR_Menstruation",
   "integration_type": "device",
